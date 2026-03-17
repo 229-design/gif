@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avenue 52 — Posts LinkedIn Animés</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --or:      #9a7c52;
+    --or-light:#c4a97a;
+    --blanc:   #ffffff;
+    --gris:    #c8c8c8;
+    --gris2:   #888;
+    --serif: 'Cormorant Garamond', serif;
+    --sans:  'Montserrat', sans-serif;
+    --fell:  'IM Fell English', serif;
+  }
+  body { background: #071020; font-family: var(--sans); min-height: 100vh; padding: 3rem 2rem 5rem; }
+ 
+  .page-header { max-width:1100px; margin:0 auto 4rem; border-bottom:0.5px solid #1a2e4a; padding-bottom:2rem; display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .page-header h1 { font-family:var(--serif); font-size:2rem; font-weight:400; color:#fff; letter-spacing:0.08em; }
+  .page-header p  { font-size:0.62rem; font-weight:300; color:var(--gris2); letter-spacing:0.15em; text-transform:uppercase; margin-top:0.4rem; }
+  .badge { background:#0d1e38; border:0.5px solid #1a3050; color:var(--or); font-size:0.5rem; font-weight:300; letter-spacing:0.18em; text-transform:uppercase; padding:6px 14px; }
+ 
+  .grid { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:3rem; }
+ 
+  .post-card { display:flex; flex-direction:column; gap:1.2rem; }
+  .post-label { font-size:0.5rem; font-weight:300; letter-spacing:0.2em; text-transform:uppercase; color:#2a4a6e; display:flex; align-items:center; gap:10px; }
+  .post-label::before { content:''; display:inline-block; width:20px; height:0.5px; background:var(--or); }
+  .post-label span { color:var(--or); }
+  .post-desc { font-size:0.52rem; font-weight:300; letter-spacing:0.1em; color:#1e3a5a; text-transform:uppercase; margin-top:-0.6rem; padding-left:30px; }
+ 
+  .canvas { width:100%; aspect-ratio:1/1; position:relative; overflow:hidden; cursor:pointer; }
+  .canvas:hover .replay-hint { opacity:1; }
+  .replay-hint { position:absolute; bottom:14px; right:14px; font-size:0.45rem; letter-spacing:0.15em; text-transform:uppercase; font-weight:300; padding:5px 10px; cursor:pointer; opacity:0; transition:opacity 0.3s; z-index:20; border:0.5px solid; }
+ 
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .replay-btn { background:transparent; border:0.5px solid #1a3050; color:#2a4a6e; font-family:var(--sans); font-size:0.48rem; letter-spacing:0.16em; padding:7px 16px; cursor:pointer; text-transform:uppercase; transition:all 0.3s; }
+  .replay-btn:hover { color:var(--or); border-color:var(--or); }
+  .export-btn { background:transparent; border:0.5px solid var(--or); color:var(--or); font-family:var(--sans); font-size:0.48rem; letter-spacing:0.16em; padding:7px 18px; cursor:pointer; text-transform:uppercase; transition:all 0.3s; }
+  .export-btn:hover { background:var(--or); color:#071020; }
+  .export-btn:disabled { opacity:0.4; cursor:not-allowed; }
+ 
+  .progress-overlay { position:absolute; inset:0; background:rgba(7,16,32,0.88); display:none; flex-direction:column; align-items:center; justify-content:center; z-index:30; gap:1rem; }
+  .progress-overlay.active { display:flex; }
+  .progress-label { font-family:var(--sans); font-size:0.55rem; font-weight:300; color:#fff; letter-spacing:0.18em; text-transform:uppercase; }
+  .progress-bar-wrap { width:60%; height:2px; background:#1a3050; }
+  .progress-bar { height:100%; background:var(--or); width:0%; transition:width 0.15s; }
+  .progress-pct { font-family:var(--serif); font-size:2rem; font-weight:300; color:var(--or); }
+ 
+  /* ═══ V1 ═══ */
+  #v1 { background:#0a1628; }
+  #v1 .grain-overlay { position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"); z-index:5; pointer-events:none; }
+  #v1 .inner { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:6; text-align:center; padding:2rem; }
+  #v1 .logo    { font-family:var(--serif); font-size:clamp(2rem,7vw,3.2rem); font-weight:600; color:#fff; letter-spacing:0.25em; opacity:0; transform:translateY(16px); animation:fadeUp 1s ease forwards 0.3s; }
+  #v1 .line    { width:0; height:0.5px; background:var(--or); margin:1.2rem auto; animation:widen 0.8s ease forwards 1.2s; }
+  #v1 .tagline { font-family:var(--sans); font-size:clamp(0.42rem,1.5vw,0.6rem); font-weight:300; color:var(--gris); letter-spacing:0.18em; text-transform:uppercase; line-height:2.2; opacity:0; animation:fadeUp 0.8s ease forwards 2s; }
+  #v1 .stats   { display:flex; gap:2rem; margin-top:2.2rem; opacity:0; animation:fadeUp 0.8s ease forwards 3.4s; }
+  #v1 .stat-n  { font-family:var(--serif); font-size:clamp(1.4rem,5vw,2.2rem); font-weight:300; color:var(--or); display:block; }
+  #v1 .stat-l  { font-family:var(--sans); font-size:clamp(0.38rem,1.2vw,0.48rem); font-weight:200; color:#2a4a6e; letter-spacing:0.14em; text-transform:uppercase; margin-top:3px; display:block; }
+  #v1 .vsep   { width:0.5px; background:#1a2e4a; align-self:stretch; }
+  #v1 .values  { margin-top:2rem; opacity:0; animation:fadeIn 1.2s ease forwards 5s; font-family:var(--sans); font-size:clamp(0.38rem,1.2vw,0.5rem); font-weight:200; color:#2a4a6e; letter-spacing:0.22em; text-transform:uppercase; }
+  #v1 .values b { color:var(--or); font-weight:300; margin:0 0.4rem; }
+  #v1 .url     { margin-top:1.6rem; opacity:0; animation:fadeIn 0.8s ease forwards 6.4s; font-family:var(--sans); font-size:clamp(0.36rem,1.1vw,0.46rem); font-weight:200; color:#1e3a5a; letter-spacing:0.2em; text-transform:uppercase; }
+  #v1 .line2   { width:0; height:0.5px; background:var(--or); margin:1.2rem auto 0; animation:widenThenShrink 1.2s ease forwards 7.4s; }
+  #v1 .replay-hint { color:var(--gris2); border-color:#1a2e4a; }
+ 
+  /* ═══ V2 ═══ */
+  #v2 { background:#071020; }
+  #v2::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 40% at 15% 80%,rgba(154,124,82,0.10) 0%,transparent 70%),radial-gradient(ellipse 50% 30% at 85% 20%,rgba(10,60,120,0.15) 0%,transparent 60%); z-index:1; }
+  #v2 .inner   { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:6; text-align:center; padding:2rem; }
+  #v2 .eyebrow { font-family:var(--sans); font-size:clamp(0.38rem,1.1vw,0.46rem); font-weight:200; color:var(--or); letter-spacing:0.3em; text-transform:uppercase; opacity:0; animation:fadeIn 0.8s ease forwards 0.4s; margin-bottom:1rem; }
+  #v2 .logo    { font-family:var(--fell); font-size:clamp(2.2rem,7.5vw,3.6rem); font-weight:400; color:#fff; letter-spacing:0.1em; opacity:0; transform:scale(0.92); animation:scaleIn 1s ease forwards 0.9s; }
+  #v2 .ornament{ font-size:clamp(0.8rem,3vw,1.4rem); color:var(--or); opacity:0; animation:fadeIn 0.8s ease forwards 1.8s; margin:0.6rem 0; letter-spacing:0.3em; }
+  #v2 .tagline { font-family:var(--serif); font-size:clamp(0.65rem,2.2vw,1rem); font-weight:300; font-style:italic; color:var(--gris); letter-spacing:0.06em; opacity:0; animation:fadeUp 1s ease forwards 2.2s; }
+  #v2 .divider { display:flex; align-items:center; gap:12px; margin:1.6rem 0; opacity:0; animation:fadeIn 0.8s ease forwards 3.2s; }
+  #v2 .divider-line { flex:1; height:0.5px; background:linear-gradient(to right,transparent,var(--or),transparent); }
+  #v2 .divider-dot  { width:4px; height:4px; background:var(--or); transform:rotate(45deg); }
+  #v2 .expertise    { font-family:var(--sans); font-size:clamp(0.4rem,1.3vw,0.52rem); font-weight:200; color:var(--gris2); letter-spacing:0.16em; text-transform:uppercase; line-height:2.4; opacity:0; animation:fadeUp 0.8s ease forwards 3.8s; }
+  #v2 .expertise span { color:var(--or-light); }
+  #v2 .footer-or    { margin-top:2rem; opacity:0; animation:fadeIn 0.8s ease forwards 5.6s; }
+  #v2 .footer-or p  { font-family:var(--sans); font-size:clamp(0.36rem,1vw,0.44rem); font-weight:200; color:#1e3a5a; letter-spacing:0.2em; text-transform:uppercase; }
+  #v2 .replay-hint  { color:var(--or); border-color:rgba(154,124,82,0.3); }
+ 
+  /* ═══ V3 ═══ */
+  #v3 { background:#0d1e38; }
+  #v3 .inner   { position:absolute; inset:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; z-index:6; padding:clamp(1.4rem,5%,2.2rem); }
+  #v3 .bar     { position:absolute; left:0; top:0; width:3px; height:0; background:var(--or); animation:growBar 1.2s ease forwards 0.3s; }
+  #v3 .number  { font-family:var(--serif); font-size:clamp(6rem,22vw,11rem); font-weight:300; color:#0a1830; line-height:1; position:absolute; right:-0.05em; top:-0.08em; letter-spacing:-0.02em; z-index:1; opacity:0; animation:fadeIn 0.6s ease forwards 0.6s; user-select:none; }
+  #v3 .logo    { font-family:var(--serif); font-size:clamp(1.6rem,5.5vw,2.6rem); font-weight:600; color:#fff; letter-spacing:0.15em; opacity:0; transform:translateX(-10px); animation:fadeRight 0.8s ease forwards 1s; z-index:3; position:relative; }
+  #v3 .tagline { font-family:var(--sans); font-size:clamp(0.4rem,1.3vw,0.52rem); font-weight:300; color:#4a7aaa; letter-spacing:0.16em; text-transform:uppercase; margin-top:0.6rem; line-height:2; opacity:0; animation:fadeRight 0.8s ease forwards 1.6s; z-index:3; position:relative; }
+  #v3 .line-b  { width:0; height:0.5px; background:var(--or); margin:1.4rem 0; animation:widen 0.8s ease forwards 2.2s; }
+  #v3 .tags    { display:flex; flex-wrap:wrap; gap:6px; opacity:0; animation:fadeUp 0.8s ease forwards 2.8s; z-index:3; position:relative; }
+  #v3 .tag     { border:0.5px solid #1a3a60; padding:4px 10px; font-size:clamp(0.35rem,1vw,0.44rem); font-weight:300; letter-spacing:0.14em; text-transform:uppercase; color:#4a7aaa; }
+  #v3 .url-b   { margin-top:1.4rem; font-size:clamp(0.36rem,1vw,0.44rem); font-weight:300; letter-spacing:0.16em; color:#2a4a6e; text-transform:uppercase; opacity:0; animation:fadeIn 0.8s ease forwards 4s; z-index:3; position:relative; }
+  #v3 .replay-hint { color:#4a7aaa; border-color:#1a3a60; }
+ 
+  /* ═══ V4 ═══ */
+  #v4 { background:#0a1628; }
+  #v4 .left-panel  { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--or); z-index:2; animation:slidePanel 0.9s cubic-bezier(0.77,0,0.175,1) forwards 0.2s; }
+  #v4 .logo-wrap   { position:absolute; left:0; top:0; bottom:0; width:38%; z-index:4; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; padding:8%; opacity:0; animation:fadeIn 0.6s ease forwards 1.1s; }
+  #v4 .logo-v      { font-family:var(--serif); font-size:clamp(1rem,4.5vw,2rem); font-weight:600; color:#111; letter-spacing:0.18em; line-height:1.1; }
+  #v4 .logo-num    { font-family:var(--serif); font-size:clamp(2.5rem,10vw,5rem); font-weight:300; color:#111; line-height:1; opacity:0.35; }
+  #v4 .right-panel { position:absolute; right:0; top:0; bottom:0; width:62%; z-index:3; display:flex; flex-direction:column; justify-content:center; padding:8%; }
+  #v4 .eyebrow-v4  { font-family:var(--sans); font-size:clamp(0.38rem,1.1vw,0.46rem); font-weight:200; color:var(--or); letter-spacing:0.28em; text-transform:uppercase; opacity:0; animation:fadeRight 0.6s ease forwards 1.4s; margin-bottom:0.8rem; }
+  #v4 .tagline-v4  { font-family:var(--serif); font-size:clamp(0.9rem,3.5vw,1.7rem); font-weight:300; color:#fff; line-height:1.4; opacity:0; animation:fadeRight 0.8s ease forwards 1.8s; }
+  #v4 .tagline-v4 em { font-style:italic; color:var(--or-light); }
+  #v4 .line-v4     { width:0; height:0.5px; background:#1a3050; margin:1.2rem 0; animation:widen 0.6s ease forwards 2.6s; }
+  #v4 .expertise-v4 { opacity:0; animation:fadeRight 0.8s ease forwards 3s; }
+  #v4 .exp-item    { font-family:var(--sans); font-size:clamp(0.38rem,1.2vw,0.5rem); font-weight:200; color:#4a7aaa; letter-spacing:0.12em; text-transform:uppercase; padding:4px 0; border-bottom:0.5px solid #122040; display:flex; align-items:center; gap:8px; }
+  #v4 .exp-item::before { content:''; width:4px; height:4px; background:var(--or); transform:rotate(45deg); flex-shrink:0; }
+  #v4 .footer-v4   { margin-top:1.2rem; opacity:0; animation:fadeIn 0.8s ease forwards 5s; font-family:var(--sans); font-size:clamp(0.34rem,1vw,0.42rem); font-weight:200; color:#1e3a5a; letter-spacing:0.16em; text-transform:uppercase; }
+  #v4 .replay-hint { color:#4a7aaa; border-color:#1a3050; }
+ 
+  @keyframes fadeUp    { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeRight { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+  @keyframes fadeIn    { from{opacity:0} to{opacity:1} }
+  @keyframes scaleIn   { from{opacity:0;transform:scale(0.92)} to{opacity:1;transform:scale(1)} }
+  @keyframes widen     { to{width:70px} }
+  @keyframes widenThenShrink { 0%{width:0;margin-left:50%} 40%{width:70px;margin-left:calc(50% - 35px)} 100%{width:0;margin-left:100%} }
+  @keyframes growBar   { to{height:100%} }
+  @keyframes slidePanel{ to{width:38%} }
+  .cnt { display:inline; }
+ 
+  .sep-row { max-width:1100px; margin:4rem auto 2rem; display:flex; align-items:center; gap:1.5rem; }
+  .sep-row::before,.sep-row::after { content:''; flex:1; height:0.5px; background:#1a2e4a; }
+  .sep-row span { font-size:0.45rem; font-weight:200; letter-spacing:0.22em; text-transform:uppercase; color:#1e3a5a; }
+ 
+  .notes { max-width:1100px; margin:4rem auto 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.5rem; }
+  .note-card { background:#0d1e38; border:0.5px solid #1a3050; padding:1.4rem; }
+  .note-card h3 { font-family:var(--serif); font-size:0.9rem; font-weight:400; color:#fff; margin-bottom:0.8rem; letter-spacing:0.06em; }
+  .note-card p  { font-size:0.52rem; font-weight:200; color:#4a7aaa; letter-spacing:0.08em; line-height:2; }
+  .note-card .pill { display:inline-block; border:0.5px solid #1a3050; color:var(--or); font-size:0.44rem; font-weight:200; letter-spacing:0.14em; text-transform:uppercase; padding:3px 8px; margin-top:0.8rem; }
+</style>
+</head>
+<body>
+ 
+<header class="page-header">
+  <div>
+    <h1>Avenue 52 &mdash; Posts LinkedIn</h1>
+    <p>4 variations animées · Bleu marine · Export GIF 1 clic</p>
+  </div>
+  <span class="badge">⬇ Export GIF intégré</span>
+</header>
+ 
+<div class="grid">
+ 
+  <!-- V1 -->
+  <div class="post-card">
+    <div class="post-label"><span>01</span> Classique Bleu Marine</div>
+    <p class="post-desc">Sobre · Premium · Institutionnel</p>
+    <div class="canvas" id="v1" onclick="replay('v1')">
+      <div class="grain-overlay"></div>
+      <div class="inner">
+        <div class="logo">AVENUE 52</div>
+        <div class="line"></div>
+        <div class="tagline">Cabinet d'avocats<br>de droit des affaires</div>
+        <div class="stats">
+          <div style="text-align:center"><span class="stat-n"><span class="cnt" data-t="8" data-d="3.4">0</span></span><span class="stat-l">Avocats</span></div>
+          <div class="vsep"></div>
+          <div style="text-align:center"><span class="stat-n"><span class="cnt" data-t="13" data-d="3.6">0</span></span><span class="stat-l">Expertises</span></div>
+          <div class="vsep"></div>
+          <div style="text-align:center"><span class="stat-n"><span class="cnt" data-t="50" data-d="3.8">0</span></span><span class="stat-l">Ans</span></div>
+        </div>
+        <div class="values">Exigence <b>·</b> Transparence <b>·</b> Disponibilité</div>
+        <div class="url">avenue52-avocats.com &nbsp;·&nbsp; Strasbourg</div>
+        <div class="line2"></div>
+      </div>
+      <div class="progress-overlay" id="prog-v1">
+        <div class="progress-pct" id="pct-v1">0%</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="bar-v1"></div></div>
+        <div class="progress-label" id="lbl-v1">Initialisation…</div>
+      </div>
+      <span class="replay-hint">↺ Rejouer</span>
+    </div>
+    <div class="btn-row">
+      <button class="replay-btn" onclick="replay('v1')">↺ Rejouer</button>
+      <button class="export-btn" id="ebtn-v1" onclick="exportGif('v1','avenue52-v1-classique.gif')">⬇ Export GIF</button>
+    </div>
+  </div>
+ 
+  <!-- V2 -->
+  <div class="post-card">
+    <div class="post-label"><span>02</span> Or & Prestige</div>
+    <p class="post-desc">Luxe · Expertise · Confidentiel</p>
+    <div class="canvas" id="v2" onclick="replay('v2')">
+      <div class="inner">
+        <div class="eyebrow">Strasbourg · Alsace</div>
+        <div class="logo">Avenue 52</div>
+        <div class="ornament">— ✦ —</div>
+        <div class="tagline">Droit des affaires &amp; Conseil</div>
+        <div class="divider"><div class="divider-line"></div><div class="divider-dot"></div><div class="divider-line"></div></div>
+        <div class="expertise"><span>Fusions &amp; Acquisitions</span><br>Droit des sociétés &nbsp;·&nbsp; Private Equity<br>Contentieux commercial</div>
+        <div class="footer-or"><p>avenue52-avocats.com</p></div>
+      </div>
+      <div class="progress-overlay" id="prog-v2">
+        <div class="progress-pct" id="pct-v2">0%</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="bar-v2"></div></div>
+        <div class="progress-label" id="lbl-v2">Initialisation…</div>
+      </div>
+      <span class="replay-hint">↺ Rejouer</span>
+    </div>
+    <div class="btn-row">
+      <button class="replay-btn" onclick="replay('v2')">↺ Rejouer</button>
+      <button class="export-btn" id="ebtn-v2" onclick="exportGif('v2','avenue52-v2-prestige.gif')">⬇ Export GIF</button>
+    </div>
+  </div>
+ 
+  <!-- V3 -->
+  <div class="post-card">
+    <div class="post-label"><span>03</span> Marine Editorial</div>
+    <p class="post-desc">Épuré · Moderne · Structuré</p>
+    <div class="canvas" id="v3" onclick="replay('v3')">
+      <div class="bar"></div>
+      <div class="number">52</div>
+      <div class="inner">
+        <div class="logo">AVENUE 52</div>
+        <div class="tagline">Cabinet d'avocats<br>de droit des affaires · Strasbourg</div>
+        <div class="line-b"></div>
+        <div class="tags">
+          <span class="tag">Corporate</span><span class="tag">M&amp;A</span><span class="tag">Private Equity</span>
+          <span class="tag">Contentieux</span><span class="tag">Social</span><span class="tag">Patrimoine</span>
+        </div>
+        <div class="url-b">avenue52-avocats.com</div>
+      </div>
+      <div class="progress-overlay" id="prog-v3">
+        <div class="progress-pct" id="pct-v3">0%</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="bar-v3"></div></div>
+        <div class="progress-label" id="lbl-v3">Initialisation…</div>
+      </div>
+      <span class="replay-hint">↺ Rejouer</span>
+    </div>
+    <div class="btn-row">
+      <button class="replay-btn" onclick="replay('v3')">↺ Rejouer</button>
+      <button class="export-btn" id="ebtn-v3" onclick="exportGif('v3','avenue52-v3-editorial.gif')">⬇ Export GIF</button>
+    </div>
+  </div>
+ 
+  <!-- V4 -->
+  <div class="post-card">
+    <div class="post-label"><span>04</span> Split Cinématique</div>
+    <p class="post-desc">Impact · Audace · Signature</p>
+    <div class="canvas" id="v4" onclick="replay('v4')">
+      <div class="left-panel"></div>
+      <div class="logo-wrap"><div class="logo-num">52</div><div class="logo-v">AVENUE</div></div>
+      <div class="right-panel">
+        <div class="eyebrow-v4">Cabinet indépendant</div>
+        <div class="tagline-v4">Votre droit,<br><em>notre engagement.</em></div>
+        <div class="line-v4"></div>
+        <div class="expertise-v4">
+          <div class="exp-item">Fusions &amp; Acquisitions</div>
+          <div class="exp-item">Droit des sociétés</div>
+          <div class="exp-item">Contentieux commercial</div>
+          <div class="exp-item">Private Equity</div>
+        </div>
+        <div class="footer-v4">avenue52-avocats.com · Strasbourg</div>
+      </div>
+      <div class="progress-overlay" id="prog-v4">
+        <div class="progress-pct" id="pct-v4">0%</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="bar-v4"></div></div>
+        <div class="progress-label" id="lbl-v4">Initialisation…</div>
+      </div>
+      <span class="replay-hint">↺ Rejouer</span>
+    </div>
+    <div class="btn-row">
+      <button class="replay-btn" onclick="replay('v4')">↺ Rejouer</button>
+      <button class="export-btn" id="ebtn-v4" onclick="exportGif('v4','avenue52-v4-split.gif')">⬇ Export GIF</button>
+    </div>
+  </div>
+ 
+</div>
+ 
+<div class="sep-row"><span>Notes d'utilisation</span></div>
+<div class="notes">
+  <div class="note-card">
+    <h3>Export GIF</h3>
+    <p>Cliquer sur "Export GIF" relance l'animation et la capture automatiquement en 10 secondes. Le fichier se télécharge directement dans ton dossier.</p>
+    <span class="pill">Téléchargement auto</span>
+  </div>
+  <div class="note-card">
+    <h3>LinkedIn & Instagram</h3>
+    <p>Les GIF fonctionnent nativement sur LinkedIn. Pour Instagram, convertir en MP4 sur ezgif.com — gratuit, en 30 secondes.</p>
+    <span class="pill">GIF → MP4 via ezgif.com</span>
+  </div>
+  <div class="note-card">
+    <h3>Qualité optimale</h3>
+    <p>Ouvrir le fichier en plein écran dans Chrome avant d'exporter. Le GIF est capturé à 10 fps sur 10 secondes (100 frames).</p>
+    <span class="pill">Chrome recommandé</span>
+  </div>
+  <div class="note-card">
+    <h3>Personnalisation</h3>
+    <p>Textes, couleurs et timings modifiables via les variables CSS en haut du fichier. Chaque variation est indépendante.</p>
+    <span class="pill">CSS Variables</span>
+  </div>
+</div>
+ 
+<script>
+function animateCounters(scope) {
+  scope.querySelectorAll('.cnt').forEach(el => {
+    const target = parseInt(el.dataset.t);
+    const delay  = parseFloat(el.dataset.d) * 1000;
+    el.textContent = '0';
+    setTimeout(() => {
+      let cur = 0;
+      const steps = 25, inc = target / steps;
+      const iv = setInterval(() => {
+        cur = Math.min(cur + inc, target);
+        el.textContent = Math.round(cur);
+        if (Math.round(cur) >= target) clearInterval(iv);
+      }, 30);
+    }, delay);
+  });
+}
+ 
+function replay(id) {
+  const original = document.getElementById(id);
+  const clone = original.cloneNode(true);
+  clone.setAttribute('onclick', `replay('${id}')`);
+  original.parentNode.replaceChild(clone, original);
+  setTimeout(() => animateCounters(clone), 50);
+}
+ 
+document.querySelectorAll('.canvas').forEach(c => animateCounters(c));
+ 
+async function exportGif(id, filename) {
+  const canvas  = document.getElementById(id);
+  const btn     = document.getElementById('ebtn-' + id);
+  const overlay = document.getElementById('prog-' + id);
+  const bar     = document.getElementById('bar-'  + id);
+  const pct     = document.getElementById('pct-'  + id);
+  const lbl     = document.getElementById('lbl-'  + id);
+ 
+  // Replay animation fresh
+  replay(id);
+  await new Promise(r => setTimeout(r, 300));
+ 
+  // Show overlay + lock button
+  btn.disabled = true;
+  btn.textContent = '⏳ Capture…';
+  overlay.classList.add('active');
+ 
+  const FPS      = 10;
+  const DURATION = 10;
+  const INTERVAL = 1000 / FPS;
+  const TOTAL    = FPS * DURATION;
+  const size     = canvas.offsetWidth;
+  const frames   = [];
+ 
+  lbl.textContent = 'Capture des frames…';
+ 
+  for (let i = 0; i < TOTAL; i++) {
+    await new Promise(r => setTimeout(r, INTERVAL));
+    try {
+      const snap = await html2canvas(canvas, {
+        scale: 1,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        width: size,
+        height: size,
+        logging: false,
+        ignoreElements: el => el.classList && el.classList.contains('progress-overlay')
+      });
+      frames.push(snap);
+    } catch(e) { console.warn(e); }
+ 
+    const p = Math.round(((i + 1) / TOTAL) * 70);
+    bar.style.width = p + '%';
+    pct.textContent = p + '%';
+  }
+ 
+  lbl.textContent = 'Encodage GIF…';
+  bar.style.width = '72%';
+  pct.textContent = '72%';
+ 
+  const gif = new GIF({
+    workers: 2,
+    quality: 8,
+    width: size,
+    height: size,
+    workerScript: 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'
+  });
+ 
+  frames.forEach(f => gif.addFrame(f, { delay: INTERVAL, copy: true }));
+ 
+  gif.on('progress', p => {
+    const v = Math.round(72 + p * 28);
+    bar.style.width = v + '%';
+    pct.textContent = v + '%';
+  });
+ 
+  gif.on('finished', blob => {
+    const url  = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href     = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+ 
+    bar.style.width = '100%';
+    pct.textContent = '100%';
+    lbl.textContent = '✓ Téléchargé !';
+ 
+    setTimeout(() => {
+      overlay.classList.remove('active');
+      bar.style.width = '0%';
+      btn.disabled    = false;
+      btn.textContent = '⬇ Export GIF';
+    }, 2000);
+  });
+ 
+  gif.render();
+}
+</script>
+</body>
+</html>
